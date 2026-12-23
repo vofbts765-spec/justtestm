@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b13">
+<title>Account Settings | CyberAlfa Media Hub</title>
+<link rel="stylesheet" href="mediahub-background.css">
+<style>
+:root{color-scheme:dark;--bg:#070b13;--panel:#0d1522;--panel2:#111d2c;--text:#edf5ff;--muted:#94a6bd;--line:rgba(164,190,225,.15);--cyan:#5be3df;--green:#60e1a9;--red:#ff7b84;--shadow:0 22px 70px rgba(0,0,0,.3)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:24px;background:radial-gradient(ellipse at 8% 6%,rgba(31,100,132,.18),transparent 42%),radial-gradient(ellipse at 92% 90%,rgba(111,61,153,.12),transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.shell{width:min(760px,100%);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-size:13px;font-weight:950;letter-spacing:.08em}.brand span{color:var(--cyan)}.nav{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:11px;font-weight:800;text-decoration:none;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:20px;background:rgba(10,16,27,.94);box-shadow:var(--shadow);padding:clamp(20px,4vw,34px)}.eyebrow{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}h1{margin:8px 0;font-size:clamp(27px,5vw,38px);line-height:1.12}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.identity{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px;margin:20px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.identity strong{display:block;overflow-wrap:anywhere}.pill{display:inline-flex;align-items:center;border:1px solid rgba(91,227,223,.28);border-radius:99px;padding:5px 9px;color:var(--cyan);font-size:9px;font-weight:900;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{color:#cbd9e8;font-size:11px;font-weight:800}.field input{width:100%;min-height:47px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#08111e;color:var(--text);outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(91,227,223,.1)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.primary{border:0;background:linear-gradient(100deg,var(--cyan),#9a92ff);color:#07111c}.danger{color:#ff9da4}.message{min-height:22px;margin:12px 0;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}.message.success{color:#8ce6bc}.message.error{color:#ff9da4}.section{padding-top:23px;margin-top:23px;border-top:1px solid var(--line)}.password-control{position:relative}.password-control input{padding-right:48px}.password-control button{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:34px;padding:0 9px;border:0;background:transparent;color:var(--cyan);font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:560px){body{padding:12px}.top{align-items:flex-start}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.identity{align-items:flex-start;flex-direction:column}.card{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand">CYBERALFA <span>MEDIA HUB</span></div>
+    <nav class="nav"><a class="btn" href="index.html">← Library</a><button class="btn" id="signOutButton" type="button">Sign out</button></nav>
+  </header>
+  <section class="card">
+    <p class="eyebrow">MEMBER ACCOUNT</p>
+    <h1>Account settings</h1>
+    <p class="muted">Manage your member name and password. Your email address is kept as your account identity.</p>
+    <div class="identity">
+      <div><strong id="accountEmail">Loading account…</strong><span class="muted" id="accountStatus">Checking verification status</span></div>
+      <span class="pill" id="verificationBadge">CHECKING</span>
+    </div>
+    <div id="verificationNotice" class="message" hidden></div>
+    <div class="actions" id="verificationActions" hidden>
+      <button class="btn primary" id="resendVerification" type="button">Resend verification email</button>
+      <button class="btn" id="refreshVerification" type="button">I have verified</button>
+    </div>
+    <form id="profileForm" class="section">
+      <h2>Profile details</h2>
+      <div class="grid">
+        <div class="field full"><label for="displayName">Display name</label><input id="displayName" required minlength="1" maxlength="50" autocomplete="name"></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="saveProfileButton" type="submit">Save display name</button></div>
+      <div class="message" id="profileMessage" role="status" aria-live="polite"></div>
+    </form>
+    <form id="passwordForm" class="section">
+      <h2>Change password</h2>
+      <p class="muted">For account safety, enter your current password before choosing a new one. If your sign-in provider does not use passwords, manage credentials through that provider.</p>
+      <div class="grid">
+        <div class="field full"><label for="currentPassword">Current password</label><div class="password-control"><input id="currentPassword" type="password" autocomplete="current-password" required><button type="button" data-show="currentPassword">Show</button></div></div>
+        <div class="field"><label for="newPassword">New password</label><div class="password-control"><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-show="newPassword">Show</button></div></div>
+        <div class="field"><label for="confirmNewPassword">Confirm new password</label><div class="password-control"><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-show="confirmNewPassword">Show</button></div></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="changePasswordButton" type="submit">Update password</button></div>
+      <div class="message" id="passwordMessage" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCU1BX4MAuB4FHV8NIXj8fwmLAWi3NC5Zo",authDomain:"mediahub-d01e8.firebaseapp.com",projectId:"mediahub-d01e8",storageBucket:"mediahub-d01e8.firebasestorage.app",messagingSenderId:"876183009566",appId:"1:876183009566:web:6b2f67040ce19c8f42710f",measurementId:"G-7GMCX5B1WF"};
+const ADMIN_UID="3xQYchNcQEVx8USffLaVAzcn8N72";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let activeUser=null, profile=null, resendUntil=0, resendTimer=null;
+function show(id,text,type=""){const el=$(id);el.textContent=text;el.className=`message ${type}`.trim();}
+function friendly(error){
+  if(error?.code==="auth/requires-recent-login")return "For security, sign out and sign in again, then retry.";
+  if(error?.code==="auth/weak-password")return "Choose a stronger password.";
+  if(error?.code==="auth/wrong-password"||error?.code==="auth/invalid-credential")return "The current password is incorrect.";
+  if(error?.code==="auth/too-many-requests")return "Too many attempts. Please wait a little before trying again.";
+  if(error?.code==="permission-denied")return "Your profile could not be saved. Refresh the page and try again.";
+  return error?.message||"The request could not be completed.";
+}
+async function loadProfile(user){
+  const ref=doc(db,"users",user.uid),snap=await getDoc(ref);
+  if(snap.exists()) return snap.data();
+  const initial={uid:user.uid,email:user.email||"",displayName:(user.displayName||user.email?.split("@")[0]||"Member").slice(0,50),status:"active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  await setDoc(ref,initial);
+  const fresh=await getDoc(ref);
+  if(!fresh.exists())throw new Error("Your member profile could not be initialized. Refresh and try again.");
+  return fresh.data();
+}
+function updateVerificationUI(user){
+  $("accountEmail").textContent=user.email||"No email address";
+  $("verificationBadge").textContent=user.emailVerified?"VERIFIED":"PENDING";
+  $("accountStatus").textContent=user.emailVerified?"Email verification is complete.":"Verify your email to use member actions.";
+  $("verificationActions").hidden=!!user.emailVerified;
+  $("verificationNotice").hidden=!!user.emailVerified;
+  if(!user.emailVerified) $("verificationNotice").textContent="Your account can browse public resources, but comments and reactions require a verified email.";
+}
+function startCooldown(seconds=60){
+  resendUntil=Date.now()+seconds*1000;
+  const btn=$("resendVerification");
+  if(resendTimer)clearInterval(resendTimer);
+  const tick=()=>{const left=Math.max(0,Math.ceil((resendUntil-Date.now())/1000));btn.disabled=left>0;btn.textContent=left?`Resend available in ${left}s`:"Resend verification email";if(!left&&resendTimer){clearInterval(resendTimer);resendTimer=null;}};
+  tick();resendTimer=setInterval(tick,1000);
+}
+document.querySelectorAll("[data-show]").forEach(button=>button.addEventListener("click",()=>{const input=$(button.dataset.show);const reveal=input.type==="password";input.type=reveal?"text":"password";button.textContent=reveal?"Hide":"Show";}));
+$("profileForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!activeUser)return;
+  const name=$("displayName").value.trim(),button=$("saveProfileButton");
+  if(!name||name.length>50)return show("profileMessage","Display name must be between 1 and 50 characters.","error");
+  button.disabled=true;
+  const previousAuthName=activeUser.displayName||"";
+  const previousProfileName=profile?.displayName||previousAuthName;
+  try{
+    await updateProfile(activeUser,{displayName:name});
+    try{
+      const ref=doc(db,"users",activeUser.uid),snap=await getDoc(ref);
+      if(snap.exists())await updateDoc(ref,{displayName:name,updatedAt:serverTimestamp()});
+      else await setDoc(ref,{uid:activeUser.uid,email:activeUser.email||"",displayName:name,status:"active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    }catch(profileError){
+      // Roll back the Auth display name if the matching Firestore profile write fails.
+      await updateProfile(activeUser,{displayName:previousAuthName}).catch(rollbackError=>console.error("Display-name rollback failed:",rollbackError));
+      throw profileError;
+    }
+    profile={...(profile||{}),displayName:name};
+    show("profileMessage","Display name updated.","success");
+  }catch(error){
+    if(profile)profile={...profile,displayName:previousProfileName};
+    show("profileMessage",friendly(error),"error");
+  }
+  finally{button.disabled=false;}
+});
+$("passwordForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!activeUser)return;
+  const current=$("currentPassword").value,next=$("newPassword").value,confirm=$("confirmNewPassword").value,button=$("changePasswordButton");
+  if(next.length<8)return show("passwordMessage","Use at least 8 characters for the new password.","error");
+  if(next!==confirm)return show("passwordMessage","The new passwords do not match.","error");
+  if(next===current)return show("passwordMessage","Choose a new password that is different from the current one.","error");
+  if(!activeUser.email)return show("passwordMessage","This account has no email address available for password re-check.","error");
+  button.disabled=true;
+  try{
+    const credential=EmailAuthProvider.credential(activeUser.email,current);
+    await reauthenticateWithCredential(activeUser,credential);
+    await updatePassword(activeUser,next);
+    $("passwordForm").reset();
+    show("passwordMessage","Password updated successfully. Use the new password next time you sign in.","success");
+  }catch(error){show("passwordMessage",friendly(error),"error");}
+  finally{button.disabled=false;}
+});
+$("resendVerification").addEventListener("click",async()=>{
+  if(!activeUser||Date.now()<resendUntil)return;
+  try{await sendEmailVerification(activeUser);show("verificationNotice","Verification email sent. Check your inbox and Spam / Junk folder.","success");startCooldown();}
+  catch(error){show("verificationNotice",error?.code==="auth/too-many-requests"?"Too many requests. Wait before trying again.":friendly(error),"error");}
+});
+$("refreshVerification").addEventListener("click",async()=>{
+  if(!activeUser)return;
+  try{await activeUser.reload();activeUser=auth.currentUser||activeUser;await activeUser.getIdToken(true);updateVerificationUI(activeUser);if(activeUser.emailVerified)show("verificationNotice","Your email is verified. Member actions are now available.","success");else show("verificationNotice","The email is not verified yet. Open the verification link, then check again.","error");}
+  catch(error){show("verificationNotice",friendly(error),"error");}
+});
+$("signOutButton").addEventListener("click",async()=>{try{await signOut(auth);location.replace("index.html");}catch(error){show("profileMessage",friendly(error),"error");}});
+onAuthStateChanged(auth,async user=>{
+  if(!user){location.replace(`auth.html?next=${encodeURIComponent("account.html")}`);return;}
+  activeUser=user;
+  try{
+    await user.reload();activeUser=auth.currentUser||user;
+    if(activeUser.uid===ADMIN_UID){location.replace("admin.html");return;}
+    const hasPasswordProvider=(activeUser.providerData||[]).some(provider=>provider.providerId==="password");
+    if(!hasPasswordProvider){
+      $("passwordForm").hidden=true;
+      const passwordNote=document.createElement("p");
+      passwordNote.className="muted section";
+      passwordNote.textContent="This account uses an external sign-in provider. Password changes are managed by that provider.";
+      $("passwordForm").after(passwordNote);
+    }
+    updateVerificationUI(activeUser);
+    profile=await loadProfile(activeUser);
+    $("displayName").value=profile.displayName||activeUser.displayName||"";
+    if(profile.status==="suspended")show("profileMessage","Your account is suspended from community actions. You can still manage your display name and password.","error");
+  }catch(error){show("profileMessage",friendly(error),"error");}
+});
+</script>
+</body>
+</html>
